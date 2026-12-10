@@ -1,0 +1,6 @@
+# Data written by logger.py
+watering.db
+watering.db-*
+
+__pycache__/
+.vscode/

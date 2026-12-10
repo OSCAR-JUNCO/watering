@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watering</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body>
+  <header>
+    <h1>Watering</h1>
+    <div class="range" role="group" aria-label="Time range">
+      <button type="button" data-hours="6">6h</button>
+      <button type="button" data-hours="24" aria-pressed="true">24h</button>
+      <button type="button" data-hours="168">7d</button>
+    </div>
+    <span id="status" class="status"></span>
+  </header>
+
+  <main id="sensors"></main>
+
+  <template id="sensor-card">
+    <section class="card">
+      <div class="card-head">
+        <h2 class="name"></h2>
+        <span class="pump"></span>
+      </div>
+      <div class="value"><span class="moisture"></span><small>%</small></div>
+      <div class="age"></div>
+      <div class="chart-box"><canvas></canvas></div>
+    </section>
+  </template>
+</body>
+</html>
