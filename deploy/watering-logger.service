@@ -1,0 +1,23 @@
+# Template: install.sh replaces @APP_DIR@, @USER@ and @SERIAL_DEVICE@
+# (the systemd device unit of WATERING_SERIAL_PORT, e.g. dev-ttyACM0.device).
+[Unit]
+Description=Watering: serial logger (Arduino -> SQLite)
+# Start only once the Arduino's serial port exists, and stop when it is
+# unplugged. WantedBy= below starts the logger again when it is plugged back.
+BindsTo=@SERIAL_DEVICE@
+After=@SERIAL_DEVICE@
+
+[Service]
+User=@USER@
+WorkingDirectory=@APP_DIR@
+Environment=PYTHONUNBUFFERED=1
+Environment=WATERING_DB=/var/lib/watering/watering.db
+# Optional overrides (serial port, baud rate...), see deploy/watering.env
+EnvironmentFile=-/etc/watering.env
+StateDirectory=watering
+ExecStart=@APP_DIR@/.venv/bin/python logger.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target @SERIAL_DEVICE@
