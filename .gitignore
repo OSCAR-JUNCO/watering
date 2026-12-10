@@ -4,3 +4,4 @@ watering.db-*
 
 __pycache__/
 .vscode/
+.venv/
