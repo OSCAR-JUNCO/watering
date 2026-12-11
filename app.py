@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """Small web dashboard for the watering logger.
 
-Reads watering.db (read-only) written by logger.py.
-
-Run:
-    pip install flask
-    flask --app app run --host 0.0.0.0
+Reads the database written by logger.py (read-only). See README.md to run it.
 """
 
 import sqlite3
 import time
-from pathlib import Path
+from contextlib import closing
 
 from flask import Flask, abort, jsonify, render_template, request
 
-DB_FILE = Path(__file__).resolve().parent / "watering.db"
+from config import DB_FILE
+
 MAX_POINTS = 300          # max chart points per sensor (older data is averaged)
 MAX_HOURS = 24 * 31
 
@@ -45,7 +42,10 @@ def readings():
     sensor_filter = "AND sensor = ?" if sensor is not None else ""
     sensor_args = (sensor,) if sensor is not None else ()
 
-    with get_db() as db:
+    if not DB_FILE.exists():  # logger has not written anything yet
+        return jsonify({"now": now, "hours": hours, "bucket_s": bucket, "sensors": {}})
+
+    with closing(get_db()) as db:
         # Downsampled history: average moisture per bucket, pump ON if it ran at all.
         rows = db.execute(
             f"""

@@ -1,0 +1,20 @@
+# Template: install.sh replaces @APP_DIR@ and @USER@.
+[Unit]
+Description=Watering: web dashboard
+After=watering-logger.service
+
+[Service]
+User=@USER@
+WorkingDirectory=@APP_DIR@
+Environment=PYTHONUNBUFFERED=1
+Environment=WATERING_DB=/var/lib/watering/watering.db
+Environment=WATERING_WEB_LISTEN=0.0.0.0:5000
+# Optional overrides (port...), see deploy/watering.env
+EnvironmentFile=-/etc/watering.env
+StateDirectory=watering
+ExecStart=@APP_DIR@/.venv/bin/waitress-serve --listen=${WATERING_WEB_LISTEN} app:app
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

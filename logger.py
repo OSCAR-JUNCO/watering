@@ -8,19 +8,16 @@ Expected line format:
 import json
 import sqlite3
 import time
-from pathlib import Path
 
 import serial  # pip install pyserial
 
-# ---------- Settings ----------
-SERIAL_PORT = "/dev/ttyACM0"   # change on the Pi if needed (ls /dev/ttyACM*)
-BAUD_RATE = 9600               # must match Serial.begin() in the sketch
-DB_FILE = Path(__file__).resolve().parent / "watering.db"
+from config import BAUD_RATE, DB_FILE, SERIAL_PORT
+
 RECONNECT_DELAY_S = 5
-# ------------------------------
 
 
 def init_db():
+    DB_FILE.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(DB_FILE)
     db.execute("PRAGMA journal_mode=WAL")  # lets the web app read while we write
     db.execute(
@@ -74,6 +71,7 @@ def run(db):
 
 def main():
     db = init_db()
+    print(f"Writing to {DB_FILE}")
     while True:
         try:
             run(db)
